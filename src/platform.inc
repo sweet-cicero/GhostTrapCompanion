@@ -132,6 +132,7 @@ A_HELP    equ 1500
 A_BACK    equ 1600
 A_NEXT    equ 1700
 A_BACKUP  equ 1800
+A_USB     equ 1900
 
 .data
 

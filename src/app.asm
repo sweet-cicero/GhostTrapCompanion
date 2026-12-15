@@ -59,6 +59,7 @@ include gtx.inc
 include ports.inc
 include catalog.inc
 include transfer.inc
+include usb-dialog.inc
 include input.inc
 
 ifdef CHECKS

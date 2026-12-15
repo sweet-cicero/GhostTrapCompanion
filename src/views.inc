@@ -46,6 +46,7 @@ beginProc DrawViews
     say     78, 33, 180, 'GHOST TRAP', TextInk, titleFont, 0
     say     237, 33, 250, 'COMPANION', Mint, titleFont, 0
 
+    btn     753, 12, 205, 42, A_USB, 'BACK UP TAB5', 2
     win     Box, 986, 29, 9, 9, Mint, Mint, 10
     say     1005, 33, 124, 'SAMPLE HUNT', Muted, smallFont, 0
     btn     1140, 12, 116, 42, A_HELP, 'HELP', 0
@@ -80,7 +81,7 @@ tabLoop:
     say     562, 160, 309, 'Sample backup checked', Mint, normalFont, 2
 
 showBackup:
-    btn     891, 139, 192, 43, A_BACKUP, 'BACK UP ALL', 2
+    btn     891, 139, 192, 43, A_BACKUP, 'SAVE SAMPLE', 0
     cmp     filterStars, 0
     jne     allButton
     win     wsprintfA, @scratch, @starFmt, starCount

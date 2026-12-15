@@ -87,8 +87,11 @@ beginProc GetIcon
     jmp     iconExit
 
 actionIcon:
+    cmp     ecx, A_USB
+    je      saveIcon
     cmp     ecx, A_BACKUP
     jne     notBackup
+saveIcon:
     lea     rax, icoSave
     jmp     iconExit
 
