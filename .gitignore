@@ -1,0 +1,10 @@
+.vs/
+[Bb]uild/
+[Oo]ut/
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.res
+*.map
+*.user
