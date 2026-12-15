@@ -7,6 +7,8 @@ extern GetCurrentDirectoryW:proc
 testCase    dd  1
 
 include replay.inc
+include card.inc
+include transfer-tests.inc
 
 .code
 
@@ -170,6 +172,7 @@ checkReverse:
     jne     testFail
 
     call    CheckProtocol
+    call    CheckTransfer
     win     ExitProcess, 0
 
 testFail:

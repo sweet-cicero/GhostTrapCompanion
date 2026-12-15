@@ -57,6 +57,8 @@ include views.inc
 include backup.inc
 include gtx.inc
 include ports.inc
+include catalog.inc
+include transfer.inc
 include input.inc
 
 ifdef CHECKS

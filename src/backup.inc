@@ -99,12 +99,14 @@ outputLen      dd  ?
 ; Return 1 for a selection, 0 for cancellation, or -1 for an error.
 ; R10 points to the COM method table for the current interface.
 beginProc ChooseFolder
+    mov     [rsp+120], rcx
+    mov     [rsp+128], rdx
     mov     dword ptr [rsp+112], -1
     win     CoCreateInstance, @fileClass, 0, 1, @fileIID, @picker
     test    eax, eax
     js      pickerExit
 
-    win     MultiByteToWideChar, 65001, 0, @pickerTitle, -1, @wideText, 600
+    win     MultiByteToWideChar, 65001, 0, qword ptr [rsp+120], -1, @wideText, 600
     mov     rcx, picker
     mov     r10, [rcx]
     win     qword ptr [r10+136], rcx, @wideText             ; IFileDialog::SetTitle
@@ -118,7 +120,7 @@ beginProc ChooseFolder
 
     mov     rcx, picker
     mov     r10, [rcx]
-    win     qword ptr [r10+24], rcx, mainWnd                ; IFileDialog::Show
+    win     qword ptr [r10+24], rcx, qword ptr [rsp+128]                ; IFileDialog::Show
     cmp     eax, 800704c7h                                  ; The user canceled the dialog.
     je      cancelled
     test    eax, eax
@@ -422,32 +424,41 @@ endProc SaveReport
 
 ; Try numbers 001 through 999. Skip both completed and incomplete backups.
 ; If a write or a check fails, the folder keeps its .partial suffix.
-beginProc WriteBackup
+beginProc NewBackupFolder
+    mov     [rsp+120], rcx
+    mov     [rsp+128], rdx
     mov     dword ptr [rsp+112], 1
 
 newFolder:
-    win     wsprintfA, @leafName, @backupFmt, dword ptr [rsp+112]
+    win     wsprintfA, @leafName, qword ptr [rsp+120], dword ptr [rsp+112]
     win     wsprintfW, @finalPath, @folderFmt, @folderPath, @leafName
     win     GetFileAttributesW, @finalPath
     cmp     eax, -1
     jne     nextFolder
 
-    win     wsprintfA, @leafName, @partialFmt, dword ptr [rsp+112]
+    win     wsprintfA, @leafName, qword ptr [rsp+128], dword ptr [rsp+112]
     win     wsprintfW, @stagePath, @folderFmt, @folderPath, @leafName
     win     CreateDirectoryW, @stagePath, 0
     test    eax, eax
-    jnz     startFiles
+    jnz     folderDone
     call    GetLastError
     cmp     eax, 183                ; ERROR_ALREADY_EXISTS
-    jne     backupFail
+    jne     folderFail
 
 nextFolder:
     inc     dword ptr [rsp+112]
     cmp     dword ptr [rsp+112], 999
     jbe     newFolder
-    jmp     backupFail
+folderFail:
+    xor     eax, eax
+folderDone:
+endProc NewBackupFolder
 
-startFiles:
+beginProc WriteBackup
+    win     NewBackupFolder, @backupFmt, @partialFmt
+    test    eax, eax
+    jz      backupFail
+
     ; Use all finding indexes, including findings that the star filter hides.
     mov     fileIndex, 0
 
@@ -492,7 +503,7 @@ beginProc BackupDialog
     cmp     eax, 1
     jne     dialogExit
 
-    call    ChooseFolder
+    win     ChooseFolder, @pickerTitle, mainWnd
     test    eax, eax
     jz      dialogExit
     js      dialogFail
