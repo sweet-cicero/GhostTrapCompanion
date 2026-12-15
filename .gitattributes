@@ -1,0 +1,6 @@
+*.cmd text eol=crlf
+*.asm text
+*.inc text
+*.rc text
+*.ttf binary
+*.ico binary
