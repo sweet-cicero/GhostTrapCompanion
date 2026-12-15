@@ -2,6 +2,7 @@
 ; The pair -1,0 lifts the pen. The single byte -2 ends the icon.
 
 .data
+icoFolder   db  2,4, 10,4, 13,7, 22,7, 22,20, 2,20, 2,4, -1,0, 2,10, 22,10, -2
 icoSave     db  12,2, 12,15, -1,0, 6,9, 12,15, 18,9, -1,0, 2,14, 2,21, 22,21, 22,14, -2
 
 icoList     db  2,5, 3,5, -1,0, 8,5, 22,5, -1,0, 2,12, 3,12, -1,0, 8,12, 22,12, -1,0
@@ -87,6 +88,11 @@ beginProc GetIcon
     jmp     iconExit
 
 actionIcon:
+    cmp     ecx, A_MANAGE
+    jne     checkSave
+    lea     rax, icoFolder
+    jmp     iconExit
+checkSave:
     cmp     ecx, A_USB
     je      saveIcon
     cmp     ecx, A_BACKUP

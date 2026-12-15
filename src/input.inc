@@ -13,6 +13,7 @@ helpText    db  'Pick a finding to see its trace. Use Star to mark a favorite.',
             db  'Tab selects a control. Enter activates the control.', 13, 10
             db  'Esc stops playback and returns to the trace.', 13, 10, 13, 10
             db  'Back up Tab5 copies the files from your device to a private folder.', 13, 10
+            db  'My findings opens a saved Tab5 hunt. Choose a finding to delete from the PC or the Tab5.', 13, 10
             db  'Save sample copies only the six sample findings.', 13, 10
             db  'This sample hunt uses simulated readings and sounds.', 13, 10
             db  'The app keeps notes and stars until you close the app.', 0
@@ -276,6 +277,8 @@ beginProc RunAction
 
     cmp     eax, A_NOTE
     je      editNote
+    cmp     eax, A_MANAGE
+    je      manageFindings
     cmp     eax, A_USB
     je      backUpDevice
     cmp     eax, A_BACKUP
@@ -283,6 +286,10 @@ beginProc RunAction
     cmp     eax, A_HELP
     jne     actionDone
     win     MessageBoxA, mainWnd, @helpText, @windowTitle, 40h
+    jmp     actionDone
+
+manageFindings:
+    win     DialogBoxParamA, instance, 31, mainWnd, @FindingsDialog, 0
     jmp     actionDone
 
 backUpDevice:

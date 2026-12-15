@@ -46,6 +46,7 @@ beginProc DrawViews
     say     78, 33, 180, 'GHOST TRAP', TextInk, titleFont, 0
     say     237, 33, 250, 'COMPANION', Mint, titleFont, 0
 
+    btn     548, 12, 193, 42, A_MANAGE, 'MY FINDINGS', 0
     btn     753, 12, 205, 42, A_USB, 'BACK UP TAB5', 2
     win     Box, 986, 29, 9, 9, Mint, Mint, 10
     say     1005, 33, 124, 'SAMPLE HUNT', Muted, smallFont, 0

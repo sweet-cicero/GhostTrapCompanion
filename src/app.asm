@@ -64,6 +64,7 @@ include delete-usb.inc
 include hunt-log.inc
 include delete-pc.inc
 include usb-dialog.inc
+include findings.inc
 include input.inc
 
 ifdef CHECKS
