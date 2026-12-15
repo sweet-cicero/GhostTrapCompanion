@@ -88,6 +88,8 @@ beginProc CheckTransfer
     test    eax, eax
     jz      transferFail
 
+    win     lstrcpyW, @testRoot, @finalPath
+
     ; 13. Reject a misplaced chunk and an early EOF.
     mov     testCase, 13
     mov     gtOffset, 0

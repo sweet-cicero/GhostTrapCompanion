@@ -5,12 +5,14 @@ extern GetCurrentDirectoryW:proc
 
 .data
 testCase    dd  1
+testRoot    dw  261 dup(0)
 
 include replay.inc
 include card.inc
 include transfer-tests.inc
 include delete-usb-tests.inc
 include hunt-tests.inc
+include delete-pc-tests.inc
 
 .code
 
@@ -177,6 +179,7 @@ checkReverse:
     call    CheckTransfer
     call    CheckDeleteUsb
     call    CheckHuntLog
+    call    CheckDeletePc
     win     ExitProcess, 0
 
 testFail:
