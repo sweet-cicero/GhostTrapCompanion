@@ -275,6 +275,7 @@ ghostCurve   dd  376,199, 384,186, 378,170, 378,153, 378,126, 394,109, 418,109
              dd  390,205, 385,213, 375,210, 369,208, 372,203, 376,199
 ghostMouth   dd  411,166, 415,173, 422,173, 426,166
 
+folderShape  dd  26,149, 36,149, 40,153, 52,153, 52,169, 26,169
 starShape    dd  12,1, 15,8, 23,9, 17,15, 19,23, 12,19, 5,23, 7,15, 1,9, 9,8
 pulseShape   dd  0,12, 4,12, 7,5, 10,19, 14,3, 18,15, 20,12, 24,12
 
@@ -294,6 +295,16 @@ beginProc DrawLogo
     win     Polyline, dc, @logoPulse, 7
     call    EndPen
 endProc DrawLogo
+
+; One outline joins the tab to the folder at every window size.
+beginProc DrawFolder
+    win     SetDCBrushColor, dc, DarkMint
+    win     Pen, Mint, 2
+    win     Polygon, dc, @folderShape, 6
+    win     MoveToEx, dc, 26, 156, 0
+    win     LineTo, dc, 52, 156
+    call    EndPen
+endProc DrawFolder
 
 beginProc DrawGhost
     win     Pen, 0415723h, 3

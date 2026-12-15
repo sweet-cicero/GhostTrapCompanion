@@ -70,9 +70,7 @@ tabLoop:
     cmp     rowNumber, 6
     jb      tabLoop
 
-    ; The rounded rectangle and the short tab form the hunt folder icon.
-    tile    26, 151, 26, 19, DarkMint, Mint
-    fill    27, 148, 12, 3, Mint
+    call    DrawFolder
     win     WriteText, 65, 159, 180, @huntName, TextInk, titleFont, 0
     win     WriteText, 231, 160, 410, @huntInfo, Muted, monoFont, 0
 
