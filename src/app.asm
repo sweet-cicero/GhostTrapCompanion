@@ -60,6 +60,7 @@ include gtx.inc
 include ports.inc
 include catalog.inc
 include transfer.inc
+include delete-usb.inc
 include usb-dialog.inc
 include input.inc
 

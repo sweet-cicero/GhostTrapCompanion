@@ -29,6 +29,8 @@ GT_EMPTY    equ 15
 .data
 gtLineFmt   db  '!GTX %u %s', 10, 0
 gtHelloCmd  db  'HELLO 1', 0
+gtHelloTwo  db  'HELLO 2', 0
+gtWire      db  1
 gtStatusCmd db  'STATUS', 0
 gtCancelCmd db  'CANCEL', 0
 gtByeCmd    db  'BYE', 0
@@ -48,6 +50,7 @@ gtChunk     dd  ?
 gtIoCount   dd  ?
 gtDeviceId  db  18 dup(?)
 gtCommand   db  162 dup(?)
+gtDeleteCmd db  64 dup(?)
 
 ; The header occupies 24 bytes. The CRC follows the last payload byte.
 align 8
@@ -175,7 +178,8 @@ fillHeader:
 
     cmp     gtFrame, GT_MAGIC
     jne     scanHeader
-    cmp     gtVersion, 1
+    mov     al, gtWire
+    cmp     gtVersion, al
     jne     scanHeader
     cmp     gtLength, GT_LIMIT
     jbe     headerReady
@@ -266,6 +270,11 @@ checkAck:
     jne     sendRequest
     mov     dword ptr [rsp+128], 1
     mov     dword ptr [rsp+132], 350
+    ; The Tab5 waits for a tap. Never send a delete command twice.
+    lea     rax, gtDeleteCmd
+    cmp     rdx, rax
+    jne     sendRequest
+    mov     dword ptr [rsp+132], 45000
 
 sendRequest:
     mov     gtError, GT_LINK
@@ -373,16 +382,25 @@ endProc GtValue
 ; before sending any other command to the port.
 beginProc GtIdentify
     mov     gtRequestId, 0
-    win     GtRequest, GT_HELLO, @gtHelloCmd
+    mov     gtWire, 1
+    lea     rcx, gtHelloCmd
+    call    GtHello
+endProc GtIdentify
+
+beginProc GtHello
+    win     GtRequest, GT_HELLO, rcx
     test    eax, eax
     jz      identityDone
     call    GtText
     test    eax, eax
     jz      wrongBoard
-    cmp     gtArg0, 1
+    movzx   eax, gtWire
+    cmp     gtArg0, eax
     jne     wrongBoard
     win     GtValue, @gtProtoKey
-    cmp     word ptr [rax], '1'
+    movzx   edx, gtWire
+    add     edx, '0'
+    cmp     word ptr [rax], dx
     jne     wrongBoard
     win     GtValue, @gtDeviceKey
     win     lstrcmpA, rax, @gtTab5
@@ -430,4 +448,4 @@ wrongBoard:
     mov     gtError, GT_MISSING
     xor     eax, eax
 identityDone:
-endProc GtIdentify
+endProc GtHello

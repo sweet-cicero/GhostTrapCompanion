@@ -6,6 +6,7 @@ extern SetFileTime:proc
 gtBackupFmt  db  'Ghost Trap - Tab5 - %03u', 0
 gtStageFmt   db  'Ghost Trap - Tab5 - %03u.partial', 0
 gtTree       db  'GT', 0
+gtIdFile     db  'GT\TAB5.ID', 0
 gtDirFmt     db  'GT\%08u', 0
 gtBucketFmt  db  'GT\%08u\M%02u', 0
 gtReadFmt    db  'READ %s %u %u %s', 0
@@ -295,6 +296,12 @@ beginProc GtBackup
     cmp     gtHunts, 0
     je      backupRoot
     win     GtDirectory, @gtTree
+    test    eax, eax
+    jz      backupDisk
+
+    ; Bind this backup to the Tab5 that supplied the files.
+    win     GtCopy, @outBytes, @gtSavedId, 17
+    win     SaveFile, @gtIdFile, 17
     test    eax, eax
     jz      backupDisk
 

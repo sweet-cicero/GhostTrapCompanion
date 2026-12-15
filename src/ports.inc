@@ -143,6 +143,7 @@ ifndef CHECKS
     win     CloseHandle, gtPort
 endif
     mov     gtPort, 0
+    mov     gtWire, 1
     mov     eax, [rsp+112]
     mov     gtError, eax
 endProc GtClose
