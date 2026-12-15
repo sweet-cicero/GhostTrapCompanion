@@ -61,6 +61,7 @@ include ports.inc
 include catalog.inc
 include transfer.inc
 include delete-usb.inc
+include hunt-log.inc
 include usb-dialog.inc
 include input.inc
 

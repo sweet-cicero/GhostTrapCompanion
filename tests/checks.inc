@@ -10,6 +10,7 @@ include replay.inc
 include card.inc
 include transfer-tests.inc
 include delete-usb-tests.inc
+include hunt-tests.inc
 
 .code
 
@@ -175,6 +176,7 @@ checkReverse:
     call    CheckProtocol
     call    CheckTransfer
     call    CheckDeleteUsb
+    call    CheckHuntLog
     win     ExitProcess, 0
 
 testFail:
