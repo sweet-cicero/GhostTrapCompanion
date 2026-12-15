@@ -55,6 +55,8 @@ include audio.inc
 include drawing.inc
 include views.inc
 include backup.inc
+include gtx.inc
+include ports.inc
 include input.inc
 
 ifdef CHECKS

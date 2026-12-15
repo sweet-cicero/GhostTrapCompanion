@@ -6,6 +6,8 @@ extern GetCurrentDirectoryW:proc
 .data
 testCase    dd  1
 
+include replay.inc
+
 .code
 
 beginProc Verify
@@ -167,6 +169,7 @@ checkReverse:
     cmp     eax, -1
     jne     testFail
 
+    call    CheckProtocol
     win     ExitProcess, 0
 
 testFail:
