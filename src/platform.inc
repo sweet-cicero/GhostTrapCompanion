@@ -75,6 +75,7 @@ extern GetModuleHandleA:proc, ExitProcess:proc, GetTickCount64:proc
 extern FindResourceA:proc, LoadResource:proc, LockResource:proc, SizeofResource:proc
 
 extern RegisterClassExA:proc, CreateWindowExA:proc, LoadCursorA:proc, LoadIconA:proc
+extern LoadImageA:proc, GetSystemMetrics:proc
 extern SetProcessDPIAware:proc, ShowWindow:proc, DefWindowProcA:proc
 extern GetMessageA:proc, TranslateMessage:proc, DispatchMessageA:proc, PostQuitMessage:proc
 extern GetClientRect:proc, InvalidateRect:proc, BeginPaint:proc, EndPaint:proc

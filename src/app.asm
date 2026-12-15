@@ -18,7 +18,8 @@ wc           dd  80, 3
 instance     dq  0
 appIcon      dq  0
 arrow        dq  0
-             dq  0, 0, className, 0
+             dq  0, 0, className
+smallIcon    dq  0
 
 mainWnd      dq  0
 
@@ -77,6 +78,12 @@ beginProc Start
     mov     arrow, rax
     win     LoadIconA, instance, 1
     mov     appIcon, rax
+    ; Use the native small icon size for the title bar at the current DPI.
+    win     GetSystemMetrics, 49
+    mov     [rsp+112], eax
+    win     GetSystemMetrics, 50
+    win     LoadImageA, instance, 1, 1, dword ptr [rsp+112], eax, 8000h
+    mov     smallIcon, rax
     win     RegisterClassExA, @wc
     test    eax, eax
     jz      failed

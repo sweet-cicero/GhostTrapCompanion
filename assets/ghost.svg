@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="360 97 128 128"
+     stroke="#68f1c0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+  <!-- The graph uses the same curves. Thicker lines keep the face clear at 16 pixels. -->
+  <path fill="#09181e" d="M376 199 C384 186 378 170 378 153
+    378 126 394 109 418 109 445 109 460 127 460 153
+    460 174 463 186 475 199 481 207 475 212 467 212
+    455 212 452 204 443 204 435 204 430 214 420 214
+    410 214 407 205 398 205 390 205 385 213 375 210
+    369 208 372 203 376 199 Z"/>
+  <path fill="none" d="M406 147v9 M432 147v9 M410 166 C415 174 422 174 427 166"/>
+</svg>
