@@ -1,4 +1,4 @@
-; The test build replaces only the serial reads and writes.
+; The test build replaces port discovery and serial reads and writes.
 ; Each record has an expected command, a byte count, and the exact reply bytes.
 ; The command must match before the test supplies any bytes.
 

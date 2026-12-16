@@ -17,7 +17,10 @@ GT_MAGIC    equ 01585447h
 ; Codes 1 through 10 come from the Tab5. The remaining codes are local.
 GT_BUSY     equ 1
 GT_NO_SD    equ 2
+GT_NOT_FOUND equ 3
+GT_BAD_REQ  equ 4
 GT_STALE    equ 5
+GT_IO_ERR   equ 7
 GT_CANCELED equ 8
 GT_VERSION  equ 9
 GT_MISSING  equ 11

@@ -186,6 +186,10 @@ openDone:
 endProc OpenCandidate
 
 beginProc FindTab5
+ifdef CHECKS
+    ; Tests use the recorded handshake. Never open a real port.
+    call    GtIdentify
+else
     mov     gtError, GT_MISSING
     win     SetupDiGetClassDevsA, @portsClass, 0, 0, 2
     cmp     rax, -1
@@ -221,4 +225,5 @@ findMiss:
 findOk:
     mov     eax, 1
 findDone:
+endif
 endProc FindTab5

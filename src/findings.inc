@@ -38,10 +38,17 @@ tabQuestion  db  'Delete this finding and its files from the Tab5?',13,10,13,10
              db  '%s',13,10,13,10,'Confirm on the Tab5. The PC backup will stay unchanged.',0
 pcDeleted    db  'The app deleted the finding from this PC backup only.',0
 pcBlocked    db  'The app could not delete the finding. Close open files. Use a complete backup on a local NTFS drive.',0
-tabWait      db  'Check the hunt and time on your Tab5. Tap Delete finding or Cancel on the Tab5 within 30 seconds.',0
+tabCheck     db  'Checking the hunt on your Tab5. Keep the USB cable connected.',0
+tabWait      db  'Check the hunt and time on your Tab5. Lift your fingers. Tap Delete finding or Cancel within 30 seconds.',0
 tabDeleted   db  'The Tab5 deleted the finding. The PC copy is still selected. You can delete the PC copy separately.',0
 tabOld       db  'This Tab5 firmware cannot delete findings over USB. Use Review on the Tab5.',0
-tabStale     db  'The Tab5 or the hunt does not match this backup. Make a new backup.',0
+tabStale     db  'The Tab5, card, or hunt does not match this backup. Check the Tab5. Make a new backup.',0
+tabBusy      db  'The Tab5 is busy. Finish the hunt or check Review for unsaved 1 min test results.',0
+tabNotFound  db  'The Tab5 could not find this hunt or finding. Check Review on the Tab5. Keep your PC backup.',0
+tabLogError  db  'The Tab5 cannot use this hunt log. Keep your backup. Check the hunt in Review on the Tab5.',0
+tabCardError db  'Card error. Some files may have changed. Keep your PC backup. Check the card and the hunt on the Tab5.',0
+tabCheckFail db  'The app could not check the hunt. Check the USB cable. The app sent no delete request.',0
+tabKept      db  'You canceled the request. Both copies are unchanged.',0
 tabCanceled  db  'The Tab5 canceled the deletion. The PC copy is unchanged.',0
 tabUnknown   db  'The app could not confirm deletion. Check the finding on your Tab5 before you try again.',0
 tabFailed    db  'The app could not start the request. Try again.',0
@@ -140,7 +147,7 @@ listHint:
     call    FindingButtons
 endProc ShowHunt
 
-; Disable both delete buttons while the Tab5 waits for physical confirmation.
+; Keep the selection fixed from the first check through the final reply.
 beginProc FindControls
     mov     [rsp+112], ecx
     win     UsbEnable, F_LIST, ecx
@@ -156,6 +163,39 @@ controlsReady:
 controlsDone:
 endProc FindControls
 
+; Close the port between the read-only check and the PC confirmation.
+; Only a Yes response can start the second worker.
+beginProc StartTab5Delete
+    mov     deleteStage, ecx
+    mov     gtCancel, 0
+    win     FindControls, 0
+    win     SetTimer, usbWindow, 1, 150, 0
+    test    rax, rax
+    jz      startDeleteFailed
+    win     CreateThread, 0, 0, @DeleteWorker, 0, 0, 0
+    mov     usbWorker, rax
+    test    rax, rax
+    jnz     startDeleteWait
+    win     KillTimer, usbWindow, 1
+startDeleteFailed:
+    win     FindControls, 1
+    lea     rdx, tabFailed
+    jmp     startDeleteHint
+startDeleteWait:
+    lea     rdx, tabCheck
+    cmp     deleteStage, DELETE_CHECK
+    je      startDeleteHint
+    lea     rdx, tabWait
+startDeleteHint:
+    win     SetDlgItemTextA, usbWindow, F_HINT, rdx
+endProc StartTab5Delete
+
+beginProc ConfirmFinding
+    win     wsprintfA, @findAsk, rcx, @findText
+    ; The default button is No. A second press of Enter must cancel.
+    win     MessageBoxA, usbWindow, @findAsk, @findTitle, 134h
+endProc ConfirmFinding
+
 beginProc AskDelete
     mov     [rsp+112], ecx
     cmp     findValid, 1
@@ -166,23 +206,19 @@ beginProc AskDelete
     read32  edx, logTimes, rax
     mov     huntSecond, edx
     win     FindingLabel, eax
-    lea     rdx, pcQuestion
     cmp     dword ptr [rsp+112], F_PC
-    je      askNow
+    je      askPc
     cmp     huntDevice, 0
     je      askDone
     cmp     findChanged, 0
     jne     askDone
-    lea     rdx, tabQuestion
-askNow:
-    win     wsprintfA, @findAsk, rdx, @findText
-    ; The default button is No. A second press of Enter must cancel.
-    win     MessageBoxA, usbWindow, @findAsk, @findTitle, 134h
+    win     StartTab5Delete, DELETE_CHECK
+    jmp     askDone
+
+askPc:
+    win     ConfirmFinding, @pcQuestion
     cmp     eax, 6
     jne     askDone
-    cmp     dword ptr [rsp+112], F_PC
-    jne     askDevice
-
     call    DeleteOnPc
     mov     [rsp+116], eax
     call    ShowHunt
@@ -190,28 +226,51 @@ askNow:
     cmp     dword ptr [rsp+116], 0
     je      askHint
     lea     rdx, pcDeleted
-    jmp     askHint
-askDevice:
-    mov     gtCancel, 0
-    win     FindControls, 0
-    win     SetTimer, usbWindow, 1, 150, 0
-    test    rax, rax
-    jz      askFailed
-    win     CreateThread, 0, 0, @DeleteWorker, 0, 0, 0
-    mov     usbWorker, rax
-    test    rax, rax
-    jnz     askWait
-    win     KillTimer, usbWindow, 1
-askFailed:
-    win     FindControls, 1
-    lea     rdx, tabFailed
-    jmp     askHint
-askWait:
-    lea     rdx, tabWait
 askHint:
     win     SetDlgItemTextA, usbWindow, F_HINT, rdx
 askDone:
 endProc AskDelete
+
+; The Tab5 can report a card error after it changed the log.
+; Only the read-only check guarantees that no delete request went out.
+beginProc Tab5DeleteError
+    lea     rax, usbMissing
+    cmp     ecx, GT_MISSING
+    je      deleteErrorDone
+    lea     rax, tabOld
+    cmp     ecx, GT_VERSION
+    je      deleteErrorDone
+    lea     rax, tabCanceled
+    cmp     ecx, GT_CANCELED
+    je      deleteErrorDone
+    lea     rax, tabStale
+    cmp     ecx, GT_STALE
+    je      deleteErrorDone
+    lea     rax, tabBusy
+    cmp     ecx, GT_BUSY
+    je      deleteErrorDone
+    lea     rax, tabNotFound
+    cmp     ecx, GT_NOT_FOUND
+    je      deleteErrorDone
+    lea     rax, tabLogError
+    cmp     ecx, GT_BAD_REQ
+    je      deleteErrorDone
+    cmp     ecx, GT_NO_SD
+    je      deleteCardError
+    cmp     ecx, GT_IO_ERR
+    je      deleteCardError
+    lea     rax, tabCheckFail
+    cmp     deleteStage, DELETE_CHECK
+    je      deleteErrorDone
+    lea     rax, tabUnknown
+    jmp     deleteErrorDone
+deleteCardError:
+    lea     rax, usbCard
+    cmp     deleteStage, DELETE_CHECK
+    je      deleteErrorDone
+    lea     rax, tabCardError
+deleteErrorDone:
+endProc Tab5DeleteError
 
 beginProc PollDelete
     cmp     usbWorker, 0
@@ -223,22 +282,21 @@ beginProc PollDelete
     mov     usbWorker, 0
     win     KillTimer, usbWindow, 1
 
-    mov     eax, gtError
-    lea     rdx, usbMissing
-    cmp     eax, GT_MISSING
-    je      deleteHint
-    lea     rdx, tabOld
-    cmp     eax, GT_VERSION
-    je      deleteHint
-    lea     rdx, tabCanceled
-    cmp     eax, GT_CANCELED
-    je      deleteHint
-    lea     rdx, tabStale
-    cmp     eax, GT_STALE
-    je      deleteHint
-    lea     rdx, tabUnknown
-    test    eax, eax
-    jnz     deleteHint
+    cmp     gtError, 0
+    je      deleteStageOk
+    win     Tab5DeleteError, gtError
+    mov     rdx, rax
+    jmp     deleteHint
+deleteStageOk:
+    cmp     deleteStage, DELETE_SEND
+    je      deleteComplete
+    win     ConfirmFinding, @tabQuestion
+    lea     rdx, tabKept
+    cmp     eax, 6
+    jne     deleteHint
+    win     StartTab5Delete, DELETE_SEND
+    jmp     pollDeleteDone
+deleteComplete:
     mov     findChanged, 1
     lea     rdx, tabDeleted
 deleteHint:
