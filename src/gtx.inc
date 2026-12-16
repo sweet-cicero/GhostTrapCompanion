@@ -165,6 +165,7 @@ endProc GtReceive
 ; Keep a possible second sync sequence inside a rejected header.
 beginProc GtReadFrame
     mov     [rsp+112], ecx
+    mov     [rsp+120], rdx
 freshHeader:
     xor     eax, eax
 fillHeader:
@@ -178,9 +179,10 @@ fillHeader:
 
     cmp     gtFrame, GT_MAGIC
     jne     scanHeader
-    mov     al, gtWire
-    cmp     gtVersion, al
-    jne     scanHeader
+    cmp     gtVersion, 1
+    jb      scanHeader
+    cmp     gtVersion, 2
+    ja      scanHeader
     cmp     gtLength, GT_LIMIT
     jbe     headerReady
 
@@ -220,6 +222,19 @@ headerReady:
     mov     eax, gtReplyId
     cmp     eax, gtRequestId
     jne     freshHeader
+
+    ; A v2 cancellation can precede the v1 BYE acknowledgment.
+    ; Only a successful BYE resets the version. BUSY still uses v2.
+    mov     al, gtWire
+    cmp     gtType, GT_ACK
+    jne     checkVersion
+    lea     r8, gtByeCmd
+    cmp     [rsp+120], r8
+    jne     checkVersion
+    mov     al, 1
+checkVersion:
+    cmp     gtVersion, al
+    jne     frameBad
     movzx   eax, gtType
     cmp     eax, 7fh
     je      frameError
@@ -231,6 +246,10 @@ headerReady:
     jne     frameOk
     test    ecx, ecx
     jnz     frameBad
+    cmp     gtArg0, 0
+    jne     frameBad
+    cmp     gtArg1, 0
+    jne     frameBad
 frameOk:
     mov     byte ptr [rdx+rcx], 0
     mov     eax, 1
@@ -269,7 +288,7 @@ checkAck:
     cmp     ecx, GT_ACK
     jne     sendRequest
     mov     dword ptr [rsp+128], 1
-    mov     dword ptr [rsp+132], 350
+    mov     dword ptr [rsp+132], 1000
     ; The Tab5 waits for a tap. Never send a delete command twice.
     lea     rax, gtDeleteCmd
     cmp     rdx, rax
@@ -306,7 +325,7 @@ endif
     mov     edx, [rsp+132]
     add     rax, rdx
     mov     gtDeadline, rax
-    win     GtReadFrame, dword ptr [rsp+112]
+    win     GtReadFrame, dword ptr [rsp+112], qword ptr [rsp+120]
     test    eax, eax
     js      requestFailed
     jnz     requestOk
@@ -403,9 +422,9 @@ beginProc GtHello
     cmp     word ptr [rax], dx
     jne     wrongBoard
     win     GtValue, @gtDeviceKey
-    win     lstrcmpA, rax, @gtTab5
+    win     GtSame, rax, @gtTab5
     test    eax, eax
-    jnz     wrongBoard
+    jz      wrongBoard
 
     win     GtValue, @gtChunkKey
     win     GtNumber, rax

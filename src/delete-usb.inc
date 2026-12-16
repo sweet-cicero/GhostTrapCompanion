@@ -76,11 +76,8 @@ deleteIdentity:
 deleteSend:
     win     wsprintfA, @gtDeleteCmd, @deleteFmt, huntNumber, huntSecond, huntCrc
     win     GtRequest, GT_ACK, @gtDeleteCmd
-    test    eax, eax
-    jz      deleteUsbDone
-    mov     edx, gtArg0
-    or      edx, gtArg1
-    jz      deleteUsbDone
+    jmp     deleteUsbDone
+
 deleteInvalid:
     mov     gtError, GT_INVALID
     jmp     deleteUsbFailed

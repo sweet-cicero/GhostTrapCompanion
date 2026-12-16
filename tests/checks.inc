@@ -13,6 +13,7 @@ include transfer-tests.inc
 include delete-usb-tests.inc
 include hunt-tests.inc
 include delete-pc-tests.inc
+include firmware-tests.inc
 
 .code
 
@@ -180,6 +181,7 @@ checkReverse:
     call    CheckDeleteUsb
     call    CheckHuntLog
     call    CheckDeletePc
+    call    CheckFirmware
     win     ExitProcess, 0
 
 testFail:

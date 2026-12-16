@@ -1,4 +1,4 @@
-; Synthetic v2 replies exercise the proposed contract without a USB port.
+; These replies test capability matching and deletion at second zero.
 .data
 testDevice    db  'TAB5-AABBCCDDEEFF', 0
 partialToken  db  'caps=NO_DELETE_V2,DELETE_V20', 0
