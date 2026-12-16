@@ -36,7 +36,10 @@ Inside the backup, choose the numbered hunt folder under `GT`, such as `GT\00000
 Select a finding by its time and sensors.
 
 - **Delete from PC** permanently removes the finding and its files from that backup on a local NTFS drive.
-- **Delete from Tab5** requires compatible GTX v2 firmware and confirmation on the Tab5. Current GTX v1 firmware supports backup only.
+- **Delete from Tab5** checks the saved hunt first. Confirm on the PC and then on the Tab5. Your PC backup stays unchanged.
+
+The app uses GTX v1 for backups. For deletion over USB, the Tab5 must support `DELETE_V2`.
+If your firmware lacks this feature, use **Review** on the Tab5.
 
 [Read the guide](docs/guide.md) for deletion steps, keyboard controls, backup files, and troubleshooting.
 

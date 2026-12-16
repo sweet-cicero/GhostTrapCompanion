@@ -4,7 +4,7 @@
 
 ## Back up a Tab5
 
-Use Ghost Trap firmware with the `!GTX` v1 protocol, such as firmware 1.1.0.
+Use Ghost Trap firmware with the `!GTX` v1 protocol.
 
 1. Finish the hunt on the Tab5.
 2. Connect the Tab5 to the computer with a USB data cable.
@@ -52,8 +52,7 @@ The app does not resume an incomplete backup.
 5. Choose the eight-digit folder for your hunt, such as `00000007`.
 6. Select **Select Folder**.
 7. Select the finding by its elapsed time and sensors.
-8. Select **Delete from PC** or **Delete from Tab5**.
-9. Check the confirmation. If the details are correct, select **Yes**.
+8. Follow the instructions below for the copy you want to delete.
 
 Each button changes only one copy. The app keeps the sensor readings and other findings.
 The app removes the selected finding, its star, and its recording, photo, and motion files.
@@ -61,6 +60,11 @@ The app removes the selected finding, its star, and its recording, photo, and mo
 ### PC copy
 
 Use a local NTFS drive. Close open recordings and photos before you delete a finding.
+
+1. Select **Delete from PC**.
+2. Check the backup folder, hunt number, and time.
+3. If the details are correct, select **Yes**.
+
 Windows applies the log, star, and media changes in one transaction.
 If the transaction fails, Windows keeps the original files.
 The app rejects incomplete backups, linked folders, and hunts with recovery files.
@@ -68,16 +72,26 @@ PC deletion bypasses the Recycle Bin.
 
 ### Tab5 copy
 
-GTX v1 firmware supports backup only. With this firmware, use **Review** on the Tab5 to delete a finding.
+Connect the Tab5 with a USB data cable. If the backup has no `GT\TAB5.ID` file, make a new backup.
+The app checks for the `DELETE_V2` capability. If the Tab5 lacks this capability, use **Review** on the Tab5 to delete a finding.
 
-The companion supports the proposed GTX v2 command. The Tab5 firmware must advertise `DELETE_V2`.
-If the backup has no device ID, make a new backup.
-The app checks the device ID and sends the hunt number, elapsed time, and log checksum.
-The firmware must reject the request if the log has changed.
+1. Select **Delete from Tab5**. Wait for the app to check the saved hunt.
+2. Check the hunt, time, and sensors on the PC. If the details are correct, select **Yes**.
+3. Check the hunt and time on the Tab5. Lift all fingers from the screen.
+4. To delete the finding, tap **Delete finding** with one finger within 30 seconds.
 
-If the Tab5 asks for confirmation, check the hunt number and time.
-Tap **Delete finding** within 30 seconds. To keep the finding, tap **Cancel**.
-If the connection fails, check the Tab5 before you try again. The app never repeats a deletion request automatically.
+To keep the finding, tap **Cancel** or let the timer expire.
+
+Before each Tab5 deletion prompt, the app checks the device ID, hunt number, duration, finding count, and log status.
+After you select **Yes**, the app checks the device ID again and requests GTX v2.
+The Tab5 checks the original log checksum before it deletes the finding.
+The app waits up to 45 seconds for the final reply. The app never repeats a deletion request automatically.
+
+| Message or condition | Action |
+| --- | --- |
+| Tab5 busy | Finish the hunt. Check **Review** for unsaved **1 min test** results or a pending confirmation. |
+| Different device, card, or hunt | Check the connected Tab5 and its memory card. Make a new backup of the correct hunt. |
+| Card error or lost reply | Keep the PC backup. Check the card and **Review** on the Tab5. Some files can change before an error occurs. |
 
 To delete both copies, delete the Tab5 copy first.
 Wait for the Tab5 to confirm deletion. Then select **Delete from PC** for the same finding.
@@ -150,9 +164,12 @@ The build uses ML64, the Microsoft resource compiler, and the Microsoft linker.
 The app uses Win32, GDI, and Windows multimedia APIs. It needs no web engine or C runtime.
 The test program writes sample backups and USB test backups under `build\checks`.
 It also leaves an incomplete folder to test the response to a change in the file list.
-The tests use recorded v1 replies and simulated v2 replies. The tests do not open serial ports.
+The tests use GTX v1 and v2 replies from the Tab5 firmware simulator. The tests do not open serial ports.
 The tests cover discovery, short reads, CRC errors, pagination, file names, and backup verification.
 The deletion tests check changed logs, locked recordings, unrelated files, and lost USB replies.
+They also check the reply versions. A successful `DEL_FINDING` requires a v2 acknowledgment.
+A successful `BYE` resets the session and returns a v1 acknowledgment.
+A failed `BYE` cannot change the result of a completed deletion.
 Run the tests on a local NTFS drive.
 
 ## Source
@@ -173,6 +190,7 @@ Run the tests on a local NTFS drive.
 | `src/findings.inc`, `src/hunt-log.inc` | Saved findings, log checks, and confirmation dialogs |
 | `src/delete-pc.inc`, `src/delete-usb.inc` | PC file transactions and Tab5 deletion requests |
 | `tests/hunt-tests.inc`, `tests/delete-*-tests.inc` | Log, PC, and USB deletion checks |
+| `tests/firmware-tests.inc` | Firmware replies, hunt checks, and deletion results |
 | `tests/checks.inc`, `tests/transfer-tests.inc` | Native regression checks |
 | `tests/replay.inc`, `tests/card.inc` | Serial test data and read simulation |
 
