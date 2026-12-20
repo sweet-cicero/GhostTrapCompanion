@@ -1,14 +1,56 @@
 # Ghost Trap Companion
 
-At **00:42** in **Attic Hunt**, the motion sensor picks up a change. Which way did the shadow move?
+Ghost Trap Companion is a Windows app for the [**GhostTrap**](https://github.com/sweet-cicero/Tab5Projects/tree/GhostTrap).
+Use it to back up saved hunts over USB without removing the microSD card.
+You can list findings by time and sensor. You can delete a finding from the PC backup or the GhostTrap.
 
-Ghost Trap Companion is a small Windows 10 app for the M5Stack Tab5.
-You can back up your hunts over USB and manage individual findings on your PC.
-The app includes six sample findings, so you can explore without a Tab5.
+The GhostTrap records sensor readings during a hunt.
+When a sensor detects a change, such as a loud sound or camera motion, the GhostTrap marks that moment as a finding.
+The backup includes hunt logs, stars, and any sound clips, photos, and motion files that the GhostTrap saved.
+
+## Download and run
+
+[Download GhostTrap.exe for Windows x64](https://github.com/sweet-cicero/GhostTrapCompanion/releases/latest/download/GhostTrap.exe) and double-click the file.
+The same executable runs on Intel and AMD x64 PCs. You do not need an installer or additional files.
+
+| To do this | Use this feature |
+| --- | --- |
+| Copy saved hunts to your PC | **Back up Tab5** checks the copies and leaves the originals on the card. |
+| Find or delete a finding from a saved hunt | **My findings** opens a hunt from a PC backup. |
+| Try sound playback, motion replay, stars, and notes without the GhostTrap | **Review** in the Windows app uses six sample findings only. |
+
+To play recordings from your own hunts, use **Review** on the GhostTrap or follow the [GhostTrap computer review guide](https://github.com/sweet-cicero/Tab5Projects/blob/GhostTrap/docs/ghosttrap-computer-review.md).
+
+## Back up the GhostTrap
+
+1. On the GhostTrap, check for **Card ready** before you start a hunt. The **1 min test** saves no files.
+2. When the hunt ends, connect the USB-C port on the GhostTrap to your PC with a USB data cable.
+3. In the Windows app, select **Back up Tab5**. Check the list of hunts.
+4. Select **Back up all**. Choose a private folder on your PC.
+5. Wait for **Backup checked**. Select **Open folder** to inspect the files.
+
+Each backup gets a new folder. Keep the originals until you check the backup.
+The app uses the read-only GhostTrap USB protocol (GTX v1) for backups.
+
+## Manage a saved finding
+
+Select **My findings** and then **Open hunt**.
+Inside the backup, choose the numbered hunt folder under `GT`, such as `GT\00000007`.
+Select a finding by its elapsed time and sensors.
+
+**Warning. Check the hunt, time, and location before you confirm. Deletion permanently removes the finding and its files from the selected copy.**
+
+- **Delete from PC** changes only the selected backup. This option requires a local NTFS drive and bypasses the Recycle Bin.
+- **Delete from Tab5** checks the saved hunt and leaves the PC backup unchanged. Confirm on the PC. Then tap **Delete finding** on the GhostTrap within 30 seconds.
+
+USB deletion requires GhostTrap firmware with GTX v2 and `DELETE_V2` support.
+If your firmware lacks this feature, use **Review** on the GhostTrap to delete a finding.
+
+[Read the companion guide](docs/guide.md) for deletion steps, keyboard controls, backup files, and troubleshooting.
 
 ![Ghost Trap Companion on Windows 10. Review shows A moving shadow, its motion graph, and the sound controls.](docs/attic-hunt.png)
 
-## Try the sample hunt
+## Try the Attic Hunt sample
 
 1. In **Review**, select **A moving shadow** at **00:42**.
 2. Select **Play sound**. Try **0.5x** to slow the sound down.
@@ -17,33 +59,8 @@ The app includes six sample findings, so you can explore without a Tab5.
 5. Select **Star** to mark the finding. Use **Add note** to record your idea.
 
 **Save sample** saves all six sample findings, including your notes and stars.
-The six review views use sample data. Use **My findings** to open the list from a real Tab5 backup.
 
-## Back up your Tab5
-
-1. Finish the hunt. Connect the Tab5 to your PC with a USB data cable.
-2. Select **Back up Tab5**. Check the list of hunts.
-3. Select **Back up all**. Choose a private folder on your PC.
-4. Wait for **Backup checked**. Select **Open folder** to see your files.
-
-Each backup gets a new folder. The app checks the copied files and leaves the originals on the Tab5.
-Keep the originals until you check the backup.
-
-## Manage a saved finding
-
-Select **My findings** and then **Open hunt**.
-Inside the backup, choose the numbered hunt folder under `GT`, such as `GT\00000007`.
-Select a finding by its time and sensors.
-
-- **Delete from PC** permanently removes the finding and its files from that backup on a local NTFS drive.
-- **Delete from Tab5** checks the saved hunt first. Confirm on the PC and then on the Tab5. Your PC backup stays unchanged.
-
-The app uses GTX v1 for backups. For deletion over USB, the Tab5 must support `DELETE_V2`.
-If your firmware lacks this feature, use **Review** on the Tab5.
-
-[Read the guide](docs/guide.md) for deletion steps, keyboard controls, backup files, and troubleshooting.
-
-## Build and run
+## Build from source
 
 The app uses x64 MASM and Windows APIs. The built app needs no installer.
 
@@ -56,6 +73,6 @@ test.cmd
 build\GhostTrap.exe
 ```
 
-The tests use sample files and simulated USB traffic. You can leave the Tab5 disconnected.
+The tests use sample files and simulated USB traffic. You can leave the GhostTrap disconnected.
 
 The app includes Barlow Semi Condensed Bold under the [SIL Open Font License](assets/OFL.txt).
