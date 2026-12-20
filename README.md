@@ -1,12 +1,14 @@
 # Ghost Trap Companion
 
-Ghost Trap Companion is a Windows app for the [**GhostTrap**](https://github.com/sweet-cicero/Tab5Projects/tree/GhostTrap).
+Ghost Trap Companion is a Windows app for the **GhostTrap**.
 Use it to back up saved hunts over USB without removing the microSD card.
 You can list findings by time and sensor. You can delete a finding from the PC backup or the GhostTrap.
 
 The GhostTrap records sensor readings during a hunt.
 When a sensor detects a change, such as a loud sound or camera motion, the GhostTrap marks that moment as a finding.
 The backup includes hunt logs, stars, and any sound clips, photos, and motion files that the GhostTrap saved.
+
+See the [GhostTrap repository on GitHub](https://github.com/sweet-cicero/Tab5Projects/tree/GhostTrap) for the firmware, field guide, and hardware requirements.
 
 ## Download and run
 
